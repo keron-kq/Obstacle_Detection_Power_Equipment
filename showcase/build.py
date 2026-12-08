@@ -34,6 +34,10 @@ def main() -> None:
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21",
                 "-c:a", "aac", "-movflags", "+faststart", str(video),
             ], check=True)
+            subprocess.run([
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-xerror", "-nostdin",
+                "-i", str(video), "-map", "0:v:0", "-frames:v", "1", "-f", "null", "-",
+            ], check=True)
         except subprocess.CalledProcessError as error:
             parser.exit(1, f"录像转码失败，FFmpeg 退出码 {error.returncode}\n")
         shutil.copyfile(SHOWCASE / "index.html", staged / "index.html")
