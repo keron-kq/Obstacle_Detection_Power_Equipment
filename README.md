@@ -4,14 +4,14 @@
 
 ## 作品集演示
 
-需要 Python 3.9+ 和包含 `libx264` 的 FFmpeg。从仓库根目录运行：
+需要 Python 3.9+ 和包含 `libx264` 的 FFmpeg，Windows 已用 FFmpeg 4.2.2 完成实录转码。若 FFmpeg 未加入 PATH，可使用 `--ffmpeg` 指定其可执行文件。从仓库根目录运行：
 
 ```bash
 python showcase/build.py
 python -m http.server 4173 --directory showcase/dist
 ```
 
-访问 `http://localhost:4173`，播放原项目录像并查看检测链路。构建会把仓库中的 WMV 转为浏览器兼容的 H.264 MP4。托管时上传 `showcase/dist` 中的页面和录像。
+访问 `http://localhost:4173`，播放原项目录像并查看检测链路。构建会把仓库中的 WMV 转为浏览器兼容的 H.264 MP4。托管时上传 `showcase/dist` 中的页面和录像。生产静态服务器应处理 MP4 的 HTTP Range 请求，以支持拖动进度条。本地的 `http.server` 命令用于检查页面和基础播放。
 
 ## 工程实现
 

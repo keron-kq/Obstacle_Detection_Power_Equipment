@@ -15,10 +15,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="构建带原项目录像的静态展示")
     parser.add_argument("--video", type=Path, default=ORIGINAL_VIDEO, help="原始录像路径")
     parser.add_argument("--output", type=Path, default=SHOWCASE / "dist", help="展示输出目录")
+    parser.add_argument("--ffmpeg", type=Path, help="指定 FFmpeg 可执行文件")
     args = parser.parse_args()
 
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
+    ffmpeg = str(args.ffmpeg.resolve()) if args.ffmpeg else shutil.which("ffmpeg")
+    if not ffmpeg or not Path(ffmpeg).is_file():
         parser.error("请安装包含 libx264 的 FFmpeg 并将其加入 PATH")
     if not args.video.is_file():
         parser.error(f"找不到源录像：{args.video}")
