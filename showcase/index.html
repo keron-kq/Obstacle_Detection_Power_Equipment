@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="回放电网设备异物检测桌面系统，了解视频输入、YOLOv7 推理和界面显示流程。">
+  <title>电网设备异物检测 · 项目案例</title>
+  <style>
+    :root { color-scheme: dark; font-family: "DM Sans", "Microsoft YaHei", sans-serif; background: #10191e; color: #eff5ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1080px; margin: auto; padding: 58px 24px; }
+    h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); letter-spacing: -.055em; line-height: 1.08; margin: 0 0 18px; }
+    h2 { font-size: 1.35rem; margin: 0 0 14px; }
+    h3 { margin: 0; }
+    p, li { color: #bed0d0; line-height: 1.7; }
+    header { max-width: 740px; margin-bottom: 28px; }
+    a { color: #c7f88d; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid #c7f88d; outline-offset: 3px; }
+    .player { background: #19262b; border: 1px solid #344749; border-radius: 12px; padding: 15px; margin: 0 0 30px; }
+    video { display: block; width: 100%; max-height: 560px; background: #0a1013; border-radius: 7px; }
+    video[hidden] { display: none; }
+    figcaption { padding: 12px 2px 2px; color: #bed0d0; }
+    .fallback { text-align: center; padding: 32px 12px; }
+    .pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; }
+    .pipeline li { background: #19262b; border: 1px solid #344749; border-radius: 10px; padding: 17px; }
+    .pipeline h3 { color: #eff5ee; }
+    .pipeline p { margin: 7px 0 0; }
+    footer { margin-top: 28px; }
+    @media (max-width: 640px) { main { padding: 35px 16px; } .pipeline { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>电网设备异物检测</h1>
+      <p>在巡检画面中标出可疑目标，并将类别、置信度和计数反馈到桌面界面。下方为原项目操作录像。</p>
+    </header>
+    <figure class="player">
+      <video controls preload="metadata" playsinline aria-label="异物检测系统操作录像">
+        <source src="./demo.mp4" type="video/mp4">
+        当前浏览器无法播放此录像。
+      </video>
+      <p class="fallback" id="video-fallback" hidden>
+        当前无法播放录像。<a href="./demo.mp4" download>下载 MP4</a>。
+      </p>
+      <figcaption>PyQt5 桌面界面录像 · <a href="./demo.mp4" download>保存录像</a></figcaption>
+    </figure>
+    <section aria-labelledby="workflow">
+      <h2 id="workflow">检测流程</h2>
+      <ol class="pipeline">
+        <li><h3>采集画面</h3><p>接收本地视频或相机输入，按帧解码并缩放到模型输入尺寸。</p></li>
+        <li><h3>识别目标</h3><p>YOLOv7 在后台线程推理，按置信度和重叠阈值筛选候选框。</p></li>
+        <li><h3>显示结果</h3><p>Qt 信号将原图、渲染帧和分类统计传回界面。</p></li>
+      </ol>
+    </section>
+    <footer>
+      <p>此页展示历史运行录像。目录中保留了原桌面程序的推理线程、阈值配置和界面更新代码。</p>
+      <a href="https://github.com/keron-kq/Obstacle_Detection_Power_Equipment/tree/portfolio/showcase">项目源码与部署说明</a>
+    </footer>
+  </main>
+  <script>
+    const player = document.querySelector('video');
+    function showDownload() {
+      player.hidden = true;
+      document.getElementById('video-fallback').hidden = false;
+    }
+    player.addEventListener('error', showDownload);
+    player.querySelector('source').addEventListener('error', showDownload);
+    if (player.error) showDownload();
+  </script>
+</body>
+</html>
