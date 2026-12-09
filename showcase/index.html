@@ -23,6 +23,10 @@
     figcaption { padding: 12px 2px 2px; color: #bed0d0; }
     .chapters { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
     .chapters[hidden] { display: none; }
+    .transcript { margin: 0 0 30px; padding: 16px; border: 1px solid #344749; border-radius: 10px; }
+    .transcript summary { cursor: pointer; font-weight: 650; }
+    .transcript ol { margin-bottom: 0; padding-inline-start: 1.5rem; }
+    .transcript li { margin: 8px 0; }
     .chapters button { min-height: 40px; padding: 8px 12px; border: 1px solid #4a6264; border-radius: 6px; background: #19262b; color: inherit; font: inherit; cursor: pointer; }
     .chapters button[aria-pressed="true"] { background: #c7f88d; border-color: #c7f88d; color: #112011; }
     .chapters button:disabled { opacity: .65; cursor: wait; }
@@ -53,6 +57,7 @@
       <figcaption>PyQt5 桌面界面录像 · <a href="./demo.mp4" download>保存录像</a></figcaption>
       <div class="chapters" id="chapters" role="group" aria-label="录像章节" hidden></div>
     </figure>
+    __REPLAY_TRANSCRIPT__
     <section aria-labelledby="workflow">
       <h2 id="workflow">检测流程</h2>
       <ol class="pipeline">
@@ -69,14 +74,9 @@
   <script>
     const player = document.querySelector('video');
     const chapterNavigation = document.getElementById('chapters');
-    const chapters = [
-      [0, '00:00 项目开场'],
-      [6, '00:06 选择输入画面'],
-      [12, '00:12 风筝检测结果'],
-      [18, '00:18 切换巡检素材'],
-      [60, '01:00 鸟巢检测结果'],
-    ];
-    if (__ORIGINAL_CHAPTERS__) {
+    const chapters = __REPLAY_CHAPTERS__;
+    const transcript = document.querySelector('.transcript');
+    if (chapters.length) {
       const track = document.createElement('track');
       track.kind = 'chapters';
       track.src = './chapters.vtt';
@@ -97,15 +97,26 @@
         const active = buttons.findLast(button => player.currentTime >= Number(button.dataset.seconds));
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button === active)));
       }
-      player.addEventListener('loadedmetadata', () => {
+      function enableChapterNavigation() {
         Array.from(chapterNavigation.children).forEach(button => {
           button.disabled = Number(button.dataset.seconds) >= player.duration;
         });
         updateChapter();
         chapterNavigation.hidden = false;
-      });
+      }
+      player.addEventListener('loadedmetadata', enableChapterNavigation);
+      if (player.readyState >= 1) enableChapterNavigation();
       player.addEventListener('timeupdate', updateChapter);
       player.addEventListener('seeked', updateChapter);
+    }
+    if (transcript) {
+      transcript.addEventListener('click', (event) => {
+        const link = event.target.closest('a[data-seconds]');
+        if (!link || player.error || player.readyState < 1) return;
+        event.preventDefault();
+        player.currentTime = Number(link.dataset.seconds);
+        player.scrollIntoView({ block: 'nearest' });
+      });
     }
     function showDownload() {
       player.hidden = true;

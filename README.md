@@ -11,7 +11,7 @@ python showcase/build.py
 python -m http.server 4173 --directory showcase/dist
 ```
 
-打开 `showcase/dist/index.html` 可直接播放录像并跳转到输入选择、风筝检测和鸟巢检测片段。构建将原 WMV 转成 H.264 MP4，同时生成播放器封面和章节文件。部署时上传 `showcase/dist` 下全部文件，启用 MP4 的 HTTP Range 请求以支持章节跳转和拖动播放。本地 `http.server` 命令可检查页面加载和基础播放。
+打开 `showcase/dist/index.html` 可直接播放录像并跳转到输入选择、风筝检测和鸟巢检测片段。构建将原 WMV 转成 H.264 MP4，同时生成播放器封面、章节文件和可直接阅读的录像文字版。没有 JavaScript 时，仍可阅读文字版并打开对应的 MP4 时间点。部署时上传 `showcase/dist` 下全部文件，启用 MP4 的 HTTP Range 请求以支持章节跳转和拖动播放。本地 `http.server` 命令可检查页面加载和基础播放。
 
 ## 工程实现
 
