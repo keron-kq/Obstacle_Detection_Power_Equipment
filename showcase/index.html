@@ -21,6 +21,12 @@
     video { display: block; width: 100%; max-height: 560px; background: #0a1013; border-radius: 7px; }
     video[hidden] { display: none; }
     figcaption { padding: 12px 2px 2px; color: #bed0d0; }
+    .chapters { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .chapters[hidden] { display: none; }
+    .chapters button { min-height: 40px; padding: 8px 12px; border: 1px solid #4a6264; border-radius: 6px; background: #19262b; color: inherit; font: inherit; cursor: pointer; }
+    .chapters button[aria-pressed="true"] { background: #c7f88d; border-color: #c7f88d; color: #112011; }
+    .chapters button:disabled { opacity: .65; cursor: wait; }
+    .chapters button:focus-visible { outline: 2px solid #c7f88d; outline-offset: 3px; }
     .fallback { text-align: center; padding: 32px 12px; }
     .pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; }
     .pipeline li { background: #19262b; border: 1px solid #344749; border-radius: 10px; padding: 17px; }
@@ -37,7 +43,7 @@
       <p>在巡检画面中标出可疑目标，并将类别、置信度和计数反馈到桌面界面。下方为原项目操作录像。</p>
     </header>
     <figure class="player">
-      <video controls preload="metadata" playsinline aria-label="异物检测系统操作录像">
+      <video controls preload="metadata" playsinline poster="./poster.jpg" aria-label="异物检测系统操作录像">
         <source src="./demo.mp4" type="video/mp4">
         当前浏览器无法播放此录像。
       </video>
@@ -45,6 +51,7 @@
         当前无法播放录像。<a href="./demo.mp4" download>下载 MP4</a>。
       </p>
       <figcaption>PyQt5 桌面界面录像 · <a href="./demo.mp4" download>保存录像</a></figcaption>
+      <div class="chapters" id="chapters" role="group" aria-label="录像章节" hidden></div>
     </figure>
     <section aria-labelledby="workflow">
       <h2 id="workflow">检测流程</h2>
@@ -61,8 +68,48 @@
   </main>
   <script>
     const player = document.querySelector('video');
+    const chapterNavigation = document.getElementById('chapters');
+    const chapters = [
+      [0, '00:00 项目开场'],
+      [6, '00:06 选择输入画面'],
+      [12, '00:12 风筝检测结果'],
+      [18, '00:18 切换巡检素材'],
+      [60, '01:00 鸟巢检测结果'],
+    ];
+    if (__ORIGINAL_CHAPTERS__) {
+      const track = document.createElement('track');
+      track.kind = 'chapters';
+      track.src = './chapters.vtt';
+      track.srclang = 'zh';
+      track.label = '录像章节';
+      player.append(track);
+      for (const [seconds, title] of chapters) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = title;
+        button.dataset.seconds = seconds;
+        button.disabled = player.readyState < 1;
+        button.addEventListener('click', () => { player.currentTime = seconds; });
+        chapterNavigation.append(button);
+      }
+      function updateChapter() {
+        const buttons = Array.from(chapterNavigation.children);
+        const active = buttons.findLast(button => player.currentTime >= Number(button.dataset.seconds));
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button === active)));
+      }
+      player.addEventListener('loadedmetadata', () => {
+        Array.from(chapterNavigation.children).forEach(button => {
+          button.disabled = Number(button.dataset.seconds) >= player.duration;
+        });
+        updateChapter();
+        chapterNavigation.hidden = false;
+      });
+      player.addEventListener('timeupdate', updateChapter);
+      player.addEventListener('seeked', updateChapter);
+    }
     function showDownload() {
       player.hidden = true;
+      chapterNavigation.hidden = true;
       document.getElementById('video-fallback').hidden = false;
     }
     player.addEventListener('error', showDownload);

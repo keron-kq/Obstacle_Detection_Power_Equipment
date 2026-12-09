@@ -11,7 +11,7 @@ python showcase/build.py
 python -m http.server 4173 --directory showcase/dist
 ```
 
-访问 `http://localhost:4173`，播放原项目录像并查看检测链路。构建会把仓库中的 WMV 转为浏览器兼容的 H.264 MP4。托管时上传 `showcase/dist` 中的页面和录像。生产静态服务器应处理 MP4 的 HTTP Range 请求，以支持拖动进度条。本地的 `http.server` 命令用于检查页面和基础播放。
+打开 `showcase/dist/index.html` 可直接播放录像并跳转到输入选择、风筝检测和鸟巢检测片段。构建将原 WMV 转成 H.264 MP4，同时生成播放器封面和章节文件。部署时上传 `showcase/dist` 下全部文件，启用 MP4 的 HTTP Range 请求以支持章节跳转和拖动播放。本地 `http.server` 命令可检查页面加载和基础播放。
 
 ## 工程实现
 

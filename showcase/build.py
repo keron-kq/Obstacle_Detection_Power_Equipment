@@ -14,6 +14,8 @@ ORIGINAL_VIDEO = SHOWCASE.parent / "电网设备异物检测系统.wmv"
 def main() -> None:
     parser = argparse.ArgumentParser(description="构建带原项目录像的静态展示")
     parser.add_argument("--video", type=Path, default=ORIGINAL_VIDEO, help="原始录像路径")
+    parser.add_argument("--original-chapters", action="store_true",
+                        help="为原版录像生成已有章节，即使源文件使用了其他名称")
     parser.add_argument("--output", type=Path, default=SHOWCASE / "dist", help="展示输出目录")
     parser.add_argument("--ffmpeg", type=Path, help="指定 FFmpeg 可执行文件")
     args = parser.parse_args()
@@ -27,6 +29,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=args.output) as temp:
         staged = Path(temp)
         video = staged / "demo.mp4"
+        has_chapters = args.original_chapters or args.video.resolve() == ORIGINAL_VIDEO.resolve()
         try:
             subprocess.run([
                 ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
@@ -39,9 +42,24 @@ def main() -> None:
                 ffmpeg, "-hide_banner", "-loglevel", "error", "-xerror", "-nostdin",
                 "-i", str(video), "-map", "0:v:0", "-frames:v", "1", "-f", "null", "-",
             ], check=True)
+            subprocess.run([
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-ss", "12" if has_chapters else "0", "-i", str(video),
+                "-frames:v", "1", "-vf", "scale=960:-2", str(staged / "poster.jpg"),
+            ], check=True)
+            if not (staged / "poster.jpg").is_file():
+                raise RuntimeError("无法从录像提取封面")
         except subprocess.CalledProcessError as error:
             parser.exit(1, f"录像转码失败，FFmpeg 退出码 {error.returncode}\n")
-        shutil.copyfile(SHOWCASE / "index.html", staged / "index.html")
+        page = (SHOWCASE / "index.html").read_text(encoding="utf-8")
+        if has_chapters:
+            shutil.copyfile(SHOWCASE / "chapters.vtt", staged / "chapters.vtt")
+            (staged / "chapters.vtt").replace(args.output / "chapters.vtt")
+        (staged / "index.html").write_text(
+            page.replace("__ORIGINAL_CHAPTERS__", "true" if has_chapters else "false"),
+            encoding="utf-8",
+        )
+        (staged / "poster.jpg").replace(args.output / "poster.jpg")
         video.replace(args.output / "demo.mp4")
         (staged / "index.html").replace(args.output / "index.html")
     print(args.output.resolve())
