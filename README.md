@@ -21,4 +21,4 @@ python -m http.server 4173 --directory showcase/dist
 
 ## 恢复桌面应用
 
-当前快照缺少 `main_win/win.py`、`dialog/rtsp_win.py`、`models/`、`utils/` 和 `pt/` 下的完整工程文件。桌面实时推理需要恢复这些模块，并统一 `main.py` 初始化权重和 `detect.py --weights` 的模型配置。库中现有的 `traced_model.pt` 与历史桌面默认模型的对应关系待核实。
+当前快照缺少 `main_win/win.py`、`dialog/rtsp_win.py`、`models/`、`utils/` 和 `pt/` 下的完整工程文件。桌面实时推理需要恢复这些模块，并统一 `main.py` 初始化权重和 `detect.py --weights` 的模型配置。仓库中的 `traced_model.pt` 是 TorchScript 跟踪模型。归档里的主模型前向仅返回三路特征张量，`IDetect` 模块未导出前向方法。复现录像中的实时推理需要找回带检测头和类别映射的原始权重，例如录像模型选择器中的 `best_foreign.pt`。
